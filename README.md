@@ -12,7 +12,7 @@ There are two versions:
 
 No game data is included here. You need your own dumps of the games (Japanese + either US or PAL FR), and the script builds the patched disc from them.
 
-Fully tested on a real Dreamcast with GDEMU and on Flycast. I played a big part of the game with it on a real Dreamcast without a single issue or crash. If you see any mistakes or fixes, let me know! 
+Fully tested on a real Dreamcast with GDEMU and on Flycast. I played the entire game on a real Dreamcast without a single issue or crash. If you see any mistakes or fixes, let me know! 
 
 ## About
 

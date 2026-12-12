@@ -56,7 +56,12 @@ SRC = {
     "us": dict(font_table=0x99414, style=0x8FFD8, items=0x90068, places=0x90ED8,
                units=(0x912B0, 0x98E10)),
     "palfr": dict(font_table=0x99C08, style=0x90168, items=0x901F8, places=0x90F4C,
-                  units=(0x913D0, 0x99600)),
+                  units=(0x913D0, 0x99600),
+                  # menu labels and weapon names (plain latin-1, no length): the US ones are the
+                  # JP ones, the PAL FR has its own (CARTE, OBJETS, Pistolet...). (JP start, JP
+                  # end, start here) of the pointer tables: menu entries, options words, options menu
+                  labels=[(0x96558, 0x97B50, 0x99DAC), (0xA5238, 0xA5258, 0xA87C8),
+                          (0x128410, 0x128464, 0x12BAEC)]),
 }
 
 # in JP the item name comes first ("<item>を入手した") so we write our own
@@ -96,7 +101,8 @@ SIGN_TEXTURES = dict.fromkeys(
     "RUT16 RUT16A RUT18 RUT18A RUT20 RUT20A RUT21 RUT21A RUT21B RUT22 RUT22A OID00A OID00B "
     "IME00 DCS04A DCS04B".split())
 SIGN_TEXTURES["RCS00"] = [6]
-FR_TEXTURES = {"PORTABLE": [2], "TNK": [0]}  # french menu labels + "EPUISE"
+# french radio screen: menu labels (2), extra letters (1), logo (0). TNK: "EPUISE"
+FR_TEXTURES = {"PORTABLE": [0, 1, 2], "TNK": [0]}
 
 
 def rd(ver, path):
@@ -239,6 +245,12 @@ def raw_strings(d, p, n):
     return out
 
 
+def ascii_label(d, p):
+    """the menu label at p (latin-1 text, 0 at the end) or None"""
+    m = re.match(rb" *[0-9A-Za-z\xc0-\xff][ -~\xc0-\xff]{1,31}\x00", d[p:p + 40]) if 0 <= p < len(d) else None
+    return m and m.group()[:-1]
+
+
 def relocate_exe_text(exe, lang, src, conv):
     """moves all the exe text to NEW_REGION with the western strings (JP scripts kept),
     fixes every pointer and puts the heap after. returns (exe, codes used)"""
@@ -284,6 +296,18 @@ def relocate_exe_text(exe, lang, src, conv):
             region.extend(b"\x00" * (-len(region) % 4))
             raw_moved[jp_strs[i][0]] = NEW_REGION + len(region)
             region.extend(struct.pack(f"<{len(g)}H", *g) + b"\xff\xff")
+    labels = {}  # JP label offset -> western label
+    for jlo, jhi, slo in cfg.get("labels", ()):
+        for p in range(jlo, jhi, 4):
+            jw = struct.unpack_from("<I", exe, p)[0] - BASE
+            if ascii_label(exe, jw) is None:
+                continue  # the other fields of the entry
+            sl = ascii_label(s, struct.unpack_from("<I", s, slo + p - jlo)[0] - BASE)
+            assert sl is not None and labels.setdefault(jw, sl) == sl, hex(p)
+    for jw, sl in labels.items():
+        region.extend(b"\x00" * (-len(region) % 4))
+        raw_moved[jw] = NEW_REGION + len(region)
+        region.extend(sl + b"\x00")
     end = (NEW_REGION + len(region) + 31) & ~31
     struct.pack_into("<I", region, 0, end)
 

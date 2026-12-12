@@ -89,9 +89,9 @@ You can give another output folder as last argument if you want.
 The game executable, the cameras, the scripts and the gameplay are all from the Japanese version. On top of that:
 
 - Room text: every dialogue, message and subtitle in the rooms are replaced with the western one. The text block of each room is swapped, the Japanese script around it is kept.
-- Menus and items: the item names, place names, menus, yes/no choices etc. are inside the executable. The western text is longer than the Japanese one and did not fit, so I moved all of it to a free area after the end of the program, and every pointer to it is updated.
+- Menus and items: the item names, place names, menus, yes/no choices etc. are inside the executable. The western text is longer than the Japanese one and did not fit, so I moved all of it to a free area after the end of the program, and every pointer to it is updated. In the French version that also includes the short labels written in plain letters (MAP, ITEM, the weapon, key and area names...), which the French release translated too.
 - Font: the Japanese font has no lowercase letters and no accents. The western letters (and the French accents) are added to the font, in place of kanji the game never uses. The letter spacing of the dialogue text is taken from the western version.
-- Textures: signs, notices and labels that were translated in the western version are swapped in. The French version also gets the French menu labels.
+- Textures: signs, notices and labels that were translated in the western version are swapped in. The French version also gets the French versions of the radio screen textures (menu labels, extra letters, logo).
 - Videos: the videos with Japanese text in them are replaced with the western ones. In the French version that includes the French ending.
 - Opening trailer: the Japanese disc has a trailer that plays when you leave the title screen alone. The western discs don't have it. It is cut down to one second of black, silent video, to make room on the disc for the bigger French videos.
 - Subtitle timing (FR): the French release fixed the timing of a few cutscenes so the subtitles stay in sync with the voices. Those fixes are used too!
